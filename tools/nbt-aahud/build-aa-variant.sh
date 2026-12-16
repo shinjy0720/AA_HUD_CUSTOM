@@ -38,6 +38,35 @@ if [ "$left" != 0 ]; then
 fi
 
 # ---- 2. the AA menu never shadows mm-ipod (CarPlay's "directions in HUD" swaps mm-ipod for a wrapper: not ours to touch) -------------
+# 2026-12-16: "Android Auto USB 업데이트" — with AAUSB=<AA-Custom's tools/aa-usb.sh> the menu's USB update row stays and runs that
+# script (in nbt-aad, from this libaahud's hud.h watcher) instead of the CarPlay one: it installs an unzipped mini-aa-payload
+# (Android Auto MINI용 커스텀) from the stick. Without AAUSB the row is dropped as before.
+if [ -n "${AAUSB:-}" ]; then
+  [ -f "$AAUSB" ] || { echo "AAUSB=$AAUSB not found"; exit 1; }
+  python3 - "$AAUSB" "$W/src/hudusb.h" <<'PY'
+import sys
+sh = open(sys.argv[1], encoding='utf-8').read()
+def c_string(s):
+    return "\n".join('"%s"' % l.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t") for l in s.splitlines(True))
+open(sys.argv[2], 'w', encoding='utf-8').write("// AA-Custom tools/aa-usb.sh (build-aa-variant.sh writes it)\n#pragma once\nstatic const char kUsbSh[] =\n" + c_string(sh) + ";\n")
+PY
+  grep -q 'aa-usb.sh' "$W/src/hudusb.h" || { echo "hudusb.h not written"; exit 1; }
+  # the runner is libaahud's hud.h worker inside nbt-aad (an Android Auto connection), not mm-ipod (CarPlay): say so in the logs
+  python3 - "$W/src/cpm.cpp" "$W/src/hud.h" <<'PY'
+import sys
+for p in sys.argv[1:]:
+    s = open(p).read()
+    for a, b in (("the HUD in mm-ipod (no CarPlay connection?)", "AA HUD in nbt-aad (no Android Auto connection?)"),
+                 ("connect CarPlay and press it again", "connect Android Auto and press it again"),
+                 ("usb.sh started by the HUD in mm-ipod", "aa-usb.sh started by AA HUD in nbt-aad"),
+                 ('act, "mm-ipod", (char *)0, envp', 'act, "nbt-aad", (char *)0, envp'),
+                 ("CarPlayMenu: HUD: USB update asked by the menu", "AA HUD: Android Auto USB update asked by the menu")):
+        s = s.replace(a, b)
+    open(p, "w").write(s)
+PY
+  echo "AA USB update: $AAUSB in the menu ($(wc -c < "$AAUSB") bytes)"
+fi
+
 python3 - "$W/src/cpm.cpp" <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
@@ -104,6 +133,9 @@ app.set('insertStateID', '50'); app.set('insertAfterFocusID', '7514'); app.set('
 for eb in app.iter('entryButton'): eb.set('text', NAME)
 # rows that belong to CarPlay only: iDrive control (touchpad), Update from USB, Copy logs to USB, Restart to apply
 DROP_ACTIONS = {'40', '246', '258', '9'}
+import os
+if os.environ.get('AAUSB'):
+    DROP_ACTIONS.discard('246')   # "Android Auto USB 업데이트" (AA-Custom tools/aa-usb.sh)
 DROP_STATES = {'41', '44', '50'}
 states = app.find('hmiStates')
 for st in list(states):
@@ -141,6 +173,9 @@ open(dst, 'w').write(head + '<pluginApps>\n  ' + ET.tostring(app, encoding='unic
 
 KO = {1: "AA HUD 고급설정", 5: "HUD에 Android Auto 길안내 표시"}
 EN = {1: "AA HUD Advanced Settings", 5: "Android Auto directions in HUD"}
+if os.environ.get('AAUSB'):
+    KO[41] = "Android Auto USB 업데이트"
+    EN[41] = "Update Android Auto from USB"
 zin = zipfile.ZipFile(tsrc)
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, 'w') as z:

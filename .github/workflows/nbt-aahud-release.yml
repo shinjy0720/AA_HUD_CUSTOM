@@ -49,6 +49,12 @@ jobs:
         with:
           repository: shinjy0720/Carplay_Hud_Custom
           path: cphc
+      # 2026-12-16: "Android Auto USB 업데이트" in AA HUD 고급설정 runs AA-Custom's tools/aa-usb.sh (installs an unzipped mini-aa-payload)
+      - name: Checkout AA-Custom (tools/aa-usb.sh)
+        uses: actions/checkout@v4
+        with:
+          repository: shinjy0720/AA-Custom
+          path: aac
       - name: Overlay (the patch chain and this repo's sources over the base)
         shell: bash
         run: |
@@ -73,6 +79,8 @@ jobs:
           gcc -std=gnu99 -O2 -w test_aa_shim.c -o /tmp/t4 && /tmp/t4
           bash -n install.sh
           ./test_install_hu.sh     # head-unit commands only (no awk/sed/tail), mksh
+          cd - >/dev/null
+          mksh -n aac/tools/aa-usb.sh && bash aac/tools/test_aa_usb.sh   # Android Auto USB 업데이트
 
       - name: Unpack upstream source + apply the CarPlay HUD release's MINI patches
         shell: bash
@@ -97,7 +105,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          LLD=$(command -v ld.lld) tools/nbt-aahud/build-aa-variant.sh "$ROOT" out/aa
+          AAUSB="$PWD/aac/tools/aa-usb.sh" LLD=$(command -v ld.lld) tools/nbt-aahud/build-aa-variant.sh "$ROOT" out/aa
+          grep -q 'action="246"' out/aa/AaHudMenu/AaHudMenu.xml || { echo "Android Auto USB 업데이트 row missing"; exit 1; }
+          strings out/aa/AaHudMenu/libAaHudMenu.so | grep -q 'aa-usb.sh' || { echo "aa-usb.sh not in the menu"; exit 1; }
+          unzip -p out/aa/AaHudMenu/AaHudMenu_ALL_Texts.zip | grep -q '^41=Android Auto USB' || { echo "row 41 label"; exit 1; }
           file out/aa/libaahud.so out/aa/AaHudMenu/libAaHudMenu.so
           echo "== no CarPlay path in the AA binaries =="
           if strings out/aa/libaahud.so out/aa/AaHudMenu/libAaHudMenu.so | grep -E 'rw/carplaymenu|shmem/carplaymenu|Plugins/CarPlayMenu'; then
