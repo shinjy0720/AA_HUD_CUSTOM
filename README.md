@@ -1,7 +1,10 @@
+**한국어** · [English](README.en.md)
+
 # AA_HUD_CUSTOM — AA HUD 고급설정 MINI용 커스텀 (nbt-aahud)
 
 MINI Custom App Installer 의 **NBT 'Android Auto HUD' 탭 → '기존'** 릴리스를 만드는 레포입니다(2026-12-16 설치 앱 레포에서 분리).
 Android Auto 길안내를 NBT EVO HUD 에: nbt-aad 에 LD_PRELOAD 하는 `libaahud.so` + iDrive Connected 메뉴 'AA HUD 고급설정'.
+Wide View 그림을 원하면 [AA_HUD_WIDE_VIEW](https://github.com/shinjy0720/AA_HUD_WIDE_VIEW) 를 쓰세요.
 
 | 경로 | 내용 |
 |---|---|
