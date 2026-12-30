@@ -38,7 +38,7 @@ if [ "$left" != 0 ]; then
 fi
 
 # ---- 2. the AA menu never shadows mm-ipod (CarPlay's "directions in HUD" swaps mm-ipod for a wrapper: not ours to touch) -------------
-# 2026-12-16: "Android Auto USB 업데이트" — with AAUSB=<AA-Custom's tools/aa-usb.sh> the menu's USB update row stays and runs that
+# 2026-12-16: "Android Auto USB 업데이트" — with AAUSB=<MINI_Android_auto's tools/aa-usb.sh> the menu's USB update row stays and runs that
 # script (in nbt-aad, from this libaahud's hud.h watcher) instead of the CarPlay one: it installs an unzipped mini-aa-payload
 # (Android Auto MINI용 커스텀) from the stick. Without AAUSB the row is dropped as before.
 if [ -n "${AAUSB:-}" ]; then
@@ -48,7 +48,7 @@ import sys
 sh = open(sys.argv[1], encoding='utf-8').read()
 def c_string(s):
     return "\n".join('"%s"' % l.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t") for l in s.splitlines(True))
-open(sys.argv[2], 'w', encoding='utf-8').write("// AA-Custom tools/aa-usb.sh (build-aa-variant.sh writes it)\n#pragma once\nstatic const char kUsbSh[] =\n" + c_string(sh) + ";\n")
+open(sys.argv[2], 'w', encoding='utf-8').write("// MINI_Android_auto tools/aa-usb.sh (build-aa-variant.sh writes it)\n#pragma once\nstatic const char kUsbSh[] =\n" + c_string(sh) + ";\n")
 PY
   grep -q 'aa-usb.sh' "$W/src/hudusb.h" || { echo "hudusb.h not written"; exit 1; }
   # the runner is libaahud's hud.h worker inside nbt-aad (an Android Auto connection), not mm-ipod (CarPlay): say so in the logs
@@ -135,7 +135,7 @@ for eb in app.iter('entryButton'): eb.set('text', NAME)
 DROP_ACTIONS = {'40', '246', '258', '9'}
 import os
 if os.environ.get('AAUSB'):
-    DROP_ACTIONS.discard('246')   # "Android Auto USB 업데이트" (AA-Custom tools/aa-usb.sh)
+    DROP_ACTIONS.discard('246')   # "Android Auto USB 업데이트" (MINI_Android_auto tools/aa-usb.sh)
 DROP_STATES = {'41', '44', '50'}
 states = app.find('hmiStates')
 for st in list(states):

@@ -33,13 +33,13 @@ jobs:
       IN_VERSION: ${{ github.event.inputs.version }}
       IN_UPSTREAM_ZIP: ${{ github.event.inputs.upstream_zip }}
     steps:
-      # 2026-12-16: this build moved out of MINI-Custom-App-Installer. The installer repo is the base (camera DB, art notice, the home
+      # 2026-12-16: this build moved out of MINI_Custom_Installer. The installer repo is the base (camera DB, art notice, the home
       # screen tile in third_party), Carplay_Hud_Custom gives the CarPlay HUD patch chain this copy is drawn with (apply-hud-patches.sh
       # reads its build-hud-release.yml) and the upstream zips, and this repo's tools/nbt-aahud goes over both.
-      - name: Checkout MINI-Custom-App-Installer (the base)
+      - name: Checkout MINI_Custom_Installer (the base)
         uses: actions/checkout@v4
         with:
-          repository: shinjy0720/MINI-Custom-App-Installer
+          repository: shinjy0720/MINI_Custom_Installer
       - name: Checkout this repo
         uses: actions/checkout@v4
         with:
@@ -49,11 +49,11 @@ jobs:
         with:
           repository: shinjy0720/Carplay_Hud_Custom
           path: cphc
-      # 2026-12-16: "Android Auto USB 업데이트" in AA HUD 고급설정 runs AA-Custom's tools/aa-usb.sh (installs an unzipped mini-aa-payload)
-      - name: Checkout AA-Custom (tools/aa-usb.sh)
+      # 2026-12-16: "Android Auto USB 업데이트" in AA HUD 고급설정 runs MINI_Android_auto's tools/aa-usb.sh (installs an unzipped mini-aa-payload)
+      - name: Checkout MINI_Android_auto (tools/aa-usb.sh)
         uses: actions/checkout@v4
         with:
-          repository: shinjy0720/AA-Custom
+          repository: shinjy0720/MINI_Android_auto
           path: aac
       - name: Overlay (the patch chain and this repo's sources over the base)
         shell: bash
